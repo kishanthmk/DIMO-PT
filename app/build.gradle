@@ -1,0 +1,40 @@
+plugins { id 'com.android.application' }
+
+def prop = { String n, String d -> (project.hasProperty(n) && project.property(n).toString().trim()) ? project.property(n).toString().trim() : d }
+def serverUrl = prop('serverUrl', '').replaceAll('/+$', '')
+
+android {
+    namespace 'lk.dimo.showroom'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'lk.dimo.showroom'
+        minSdk 24
+        targetSdk 34
+        // Version management: CI passes the run number as versionCode so every build is newer than the last.
+        versionCode prop('versionCode', '1').toInteger()
+        versionName prop('versionName', '1.0.0')
+        buildConfigField 'String', 'SERVER_URL', "\"${serverUrl}\""
+        manifestPlaceholders = [cleartext: serverUrl.startsWith('http://') ? 'true' : 'false']
+    }
+    buildFeatures { buildConfig true }
+    lint { abortOnError false; checkReleaseBuilds false }
+    signingConfigs {
+        release {
+            // Preferred: your own private key from encrypted GitHub secrets (KEYSTORE_FILE etc.).
+            // Fallback: the repository's ci-signing.jks so every build has the SAME signature and phones can update in place.
+            def ks = System.getenv('KEYSTORE_FILE')
+            if (ks && new File(ks).exists()) {
+                storeFile new File(ks); storePassword System.getenv('KEYSTORE_PASSWORD'); keyAlias System.getenv('KEY_ALIAS'); keyPassword System.getenv('KEY_PASSWORD')
+            } else {
+                storeFile rootProject.file('ci-signing.jks'); storePassword 'dimo-ci-sign'; keyAlias 'dimo'; keyPassword 'dimo-ci-sign'
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}

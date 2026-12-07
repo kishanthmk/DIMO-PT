@@ -1,0 +1,15 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{font-family:sans-serif;background:#111;color:#fff;padding:9vh 22px;max-width:480px;margin:auto}h1{color:#FFD500;margin:0 0 6px}p{color:#ccc;line-height:1.5}
+input{width:100%;box-sizing:border-box;padding:14px;font-size:17px;border-radius:8px;border:0;margin:12px 0}button{background:#C8321E;color:#fff;border:0;border-radius:8px;padding:14px 22px;font-size:16px;font-weight:700;width:100%}
+.e{color:#ff8a7a;min-height:20px}.s{background:#333;margin-top:10px}</style></head><body>
+<h1>DIMO Showroom</h1><p id="t">Enter the address of your DIMO showroom server (given by your administrator).</p>
+<input id="u" type="url" inputmode="url" autocapitalize="off" autocorrect="off" placeholder="https://showroom.yourcompany.lk">
+<div class="e" id="e"></div><button onclick="save()">Connect</button><button class="s" id="rb" style="display:none" onclick="DimoNative.retry()">Try again</button>
+<button class="s" id="lb" style="display:none" onclick="DimoNative.useLocal()">Use the built-in catalogue (works offline)</button>
+<p id="ln" style="display:none;font-size:13px">The built-in catalogue is included in this app: products, prices, product knowledge and PDF guides. Connect to the DIMO server for live updates, approvals and your own account.</p>
+<script>
+var q=new URLSearchParams(location.search);document.getElementById('u').value=q.get('u')||'';
+if(q.get('err')){document.getElementById('t').textContent='The showroom server cannot be reached. Check the internet connection, or correct the address. If you have used the app before, your saved catalogue opens once the connection is back.';document.getElementById('rb').style.display='block'}
+try{if(window.DimoNative&&DimoNative.hasBuiltIn()){document.getElementById('lb').style.display='block';document.getElementById('ln').style.display='block'}}catch(e){}
+function save(){var r=DimoNative.setServer(document.getElementById('u').value);if(r)document.getElementById('e').textContent=r}
+</script></body></html>
